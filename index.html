@@ -607,8 +607,18 @@ function home(){
   };
 }
 
+// התראות לטלפון של ההורה דרך ntfy.sh (אפליקציית ntfy, נושא: bereshit-ohad-7k3x9q)
+const NTFY_TOPIC = 'bereshit-ohad-7k3x9q';
+function notify(title, message, tags, priority){
+  try {
+    fetch('https://ntfy.sh/', { method: 'POST', keepalive: true,
+      body: JSON.stringify({ topic: NTFY_TOPIC, title, message, tags, priority: priority || 3 }) }).catch(() => {});
+  } catch (e) {}
+}
+
 function start(questions){
   state = { list: questions.map(q => ({...q, opts: shuffle(q.opts)})), i: 0, answers: [] };
+  notify('📝 התחיל חידון בראשית א-ג', `${questions.length} שאלות`, ['books']);
   render();
 }
 
@@ -640,7 +650,16 @@ function render(){
   document.getElementById('quit').onclick = () => { if (confirm('לצאת מהחידון?')) home(); };
 }
 
-function answer(k){ if (state.answers[state.i] === undefined){ state.answers[state.i] = k; render(); } }
+function answer(k){
+  if (state.answers[state.i] !== undefined) return;
+  state.answers[state.i] = k;
+  const {list, i} = state, q = list[i], ok = q.opts[k].ok;
+  const score = state.answers.filter((a, n) => list[n].opts[a]?.ok).length;
+  notify(`${ok ? '✅' : '❌'} שאלה ${i + 1}/${list.length} – ${ok ? 'נכון' : 'לא נכון'}`,
+    `${q.q}\nענה: ${q.opts[k].t}` + (ok ? '' : `\nהתשובה הנכונה: ${q.opts.find(o => o.ok).t}`) + `\nעד כה: ${score}/${i + 1}`,
+    ['books'], ok ? 3 : 4);
+  render();
+}
 function next(){ if (state.answers[state.i] === undefined) return; if (state.i < state.list.length - 1){ state.i++; render(); } else results(); }
 
 function results(){
@@ -648,6 +667,9 @@ function results(){
   const wrong = list.filter((q, k) => !q.opts[answers[k]].ok);
   const right = list.length - wrong.length;
   const pct = Math.round(right / list.length * 100);
+  notify(`🏁 סיים את החידון: ${right}/${list.length} (${pct}%)`,
+    wrong.length ? `טעויות (${wrong.length}):\n` + wrong.map(q => '• ' + q.q).join('\n') : 'כל התשובות נכונות! 🎉',
+    ['trophy'], 4);
   const msg = pct >= 90 ? 'מצוין! אתם מוכנים למבחן 🎉' : pct >= 75 ? 'יפה מאוד! עוד קצת חזרה ואתם שם 💪' : pct >= 55 ? 'לא רע – כדאי לעבור שוב על הטעויות 📖' : 'כדאי לחזור על דף ההכנה ולנסות שוב 🙂';
   app.innerHTML = `
     <div class="card">
