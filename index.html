@@ -46,6 +46,8 @@
   .rev{border-top:1px solid #eee;padding:12px 0}
   .rev .yours{color:var(--bad)} .rev .right{color:var(--ok)}
   .hint{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px}
+  a.btn{text-decoration:none;display:inline-block}
+  .sums .row a{flex:1 1 140px;text-align:center}
 </style>
 </head>
 <body>
@@ -596,6 +598,15 @@ function home(){
         <button class="btn" id="go" style="margin-inline-start:auto">התחילו ←</button>
       </div>
     </div>
+    <div class="card sums">
+      <h3 style="margin-top:0">📚 רוצים לחזור על החומר לפני החידון?</h3>
+      <div class="row">
+        <a class="btn ghost" href="summary.html#ch1">🌍 סיכום פרק א'</a>
+        <a class="btn ghost" href="summary.html#ch2">🌳 סיכום פרק ב'</a>
+        <a class="btn ghost" href="summary.html#ch3">🐍 סיכום פרק ג'</a>
+        <a class="btn ghost" href="summary.html#terms">📖 מושגים</a>
+      </div>
+    </div>
     <div class="hint">אפשר לענות גם במקלדת: 1-4 לבחירת תשובה, Enter לשאלה הבאה</div>`;
   document.getElementById('go').onclick = () => {
     const chosen = [...app.querySelectorAll('.cats input:checked')].map(i => CATS[i.value]);
@@ -678,6 +689,7 @@ function results(){
       <div class="row" style="justify-content:center">
         ${wrong.length ? '<button class="btn" id="retry">תרגול חוזר רק על הטעויות</button>' : ''}
         <button class="btn ghost" id="again">חידון חדש</button>
+        <a class="btn ghost" href="summary.html">📚 לסיכומים</a>
       </div>
     </div>
     ${wrong.length ? `<div class="card"><h3 style="margin-top:0">השאלות שטעיתם בהן</h3>
